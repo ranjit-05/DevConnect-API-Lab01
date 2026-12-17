@@ -104,6 +104,4 @@ Then request `/api/v1/projects/developers/<member-developer-id>`.
 
 No required Developer or Project endpoint is incomplete. Skill administration and project-member management endpoints are outside this lab's scope; seed skills and a membership row directly in PostgreSQL when exercising those query paths.
 
-### Submission
 
-The completed source is pushed to [`ranjit-05/DevConnect-API-Lab01`](https://github.com/ranjit-05/DevConnect-API-Lab01). Submit that repository URL through the [lab form](https://forms.gle/q7ZYxrNwAwsBNYpT9). Do not submit the instructor starter URL.

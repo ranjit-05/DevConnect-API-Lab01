@@ -5,7 +5,7 @@
 
 This repository completes the Developer and Project modules. Controllers accept and return DTOs; services map DTOs to JPA entities; repositories perform persistence and skill/relationship queries.
 
-The layered design and DTO/JPA conventions follow the supplied [Spring Boot class notes](https://github.com/ayushsharmasst/SpringBoot-Class-Notes) (Lectures 2–6).
+
 
 ## Local setup
 
@@ -92,7 +92,6 @@ VALUES (<member-developer-id>, <project-id>, 'CONTRIBUTOR', CURRENT_TIMESTAMP);
 
 Then request `/api/v1/projects/developers/<member-developer-id>`.
 
-## Verification and submission
 
 ### Checks performed
 

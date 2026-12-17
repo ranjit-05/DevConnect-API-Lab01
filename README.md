@@ -5,7 +5,7 @@
 
 This repository completes the Developer and Project modules. Controllers accept and return DTOs; services map DTOs to JPA entities; repositories perform persistence and skill/relationship queries.
 
-The layered design and DTO/JPA conventions follow the supplied [Spring Boot class notes](https://github.com/ayushsharmasst/SpringBoot-Class-Notes) (Lectures 2–6).
+
 
 ## Local setup
 
@@ -72,10 +72,4 @@ Unknown related developer or skill IDs return `404`. Developer email and phone n
 - PATCH accepts any subset. Omitted or explicit `null` values are left unchanged. An empty string clears `githubUrl`. `techStackIds: []` clears the technology stack; omitted or `null` `techStackIds` leaves it unchanged.
 - Responses contain `id`, title, description, `githubUrl`, bounded owner fields (`ownerId`, `ownerName`), technology names, and `createdAt`. IDs and timestamps are server-managed.
 
-## Verification and submission
 
-- Request checklist: [`requests/devconnect.http`](requests/devconnect.http). Run it against a configured local PostgreSQL database; after PATCH, GET the record again to confirm omitted values remain unchanged.
-- Verified with Java 17 and Maven: `.\mvnw.cmd -DskipTests package` completed successfully, and the Spring application context test passed against a disposable PostgreSQL instance.
-- Completed an HTTP smoke run against a separate disposable PostgreSQL instance. It covered create/list/get/PUT/PATCH for both modules; matching and nonmatching skill searches; projects by developer; omitted-field preservation and empty-list relationship clearing; duplicate developer `409`; missing records and unknown owner `404`; and persisted records after restarting the application.
-- The smoke run used a temporary database and temporary credentials under Maven's ignored `target` directory; those resources were removed after verification. Configure your own PostgreSQL role/database and seed skill rows before running locally, as described above.
-- The source, setup instructions, and request checklist are ready. This starter arrived without a GitHub remote. For submission, create or select your own GitHub repository, push this project, verify that the latest files are visible to the instructor, then submit that repository URL through the [lab form](https://forms.gle/q7ZYxrNwAwsBNYpT9). Do not submit the instructor starter URL.

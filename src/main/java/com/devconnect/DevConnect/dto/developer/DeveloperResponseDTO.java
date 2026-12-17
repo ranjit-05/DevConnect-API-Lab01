@@ -1,6 +1,6 @@
 package com.devconnect.DevConnect.dto.developer;
 
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.skill.SkillSummaryDTO;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -14,30 +14,12 @@ public class DeveloperResponseDTO {
     private Double yearsOfExperience;
     private String githubUrl;
     private String linkedInUrl;
-    private List<String> skills;
+    private List<SkillSummaryDTO> skills;
     private int activeProjectCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
     public DeveloperResponseDTO() {}
-
-    public static DeveloperResponseDTO from(Developer developer) {
-        DeveloperResponseDTO dto = new DeveloperResponseDTO();
-        dto.id = developer.getDeveloperId();
-        dto.name = developer.getName();
-        dto.email = developer.getEmail();
-        dto.phoneNumber = developer.getPhoneNumber();
-        dto.bio = developer.getBio();
-        dto.yearsOfExperience = developer.getYearsOfExperience();
-        dto.githubUrl = developer.getGitHubURL();
-        dto.linkedInUrl = developer.getLinkedInURL();
-        dto.skills = developer.getSkills() == null ? List.of() : developer.getSkills().stream()
-                .map(skill -> skill.getName()).sorted(String.CASE_INSENSITIVE_ORDER).toList();
-        dto.activeProjectCount = developer.getActiveProjectCount();
-        dto.createdAt = developer.getCreatedAt();
-        dto.updatedAt = developer.getUpdatedAt();
-        return dto;
-    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -55,8 +37,8 @@ public class DeveloperResponseDTO {
     public void setGithubUrl(String githubUrl) { this.githubUrl = githubUrl; }
     public String getLinkedInUrl() { return linkedInUrl; }
     public void setLinkedInUrl(String linkedInUrl) { this.linkedInUrl = linkedInUrl; }
-    public List<String> getSkills() { return skills; }
-    public void setSkills(List<String> skills) { this.skills = skills; }
+    public List<SkillSummaryDTO> getSkills() { return skills; }
+    public void setSkills(List<SkillSummaryDTO> skills) { this.skills = skills; }
     public int getActiveProjectCount() { return activeProjectCount; }
     public void setActiveProjectCount(int activeProjectCount) { this.activeProjectCount = activeProjectCount; }
     public LocalDateTime getCreatedAt() { return createdAt; }

@@ -9,16 +9,12 @@ import java.util.List;
 
 @Entity
 @Table(name = "developers")
-//@IdClass(DeveloperPrimaryKey.class)
 public class Developer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "developer_id")
     private Long developerId;
-
-//    @EmbeddedId
-//    private DeveloperPrimaryKey developerPrimaryKey;
 
     @Column(name = "developer_name",
             nullable = false)

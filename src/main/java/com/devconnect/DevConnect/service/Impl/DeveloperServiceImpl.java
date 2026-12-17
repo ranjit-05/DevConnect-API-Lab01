@@ -4,6 +4,7 @@ import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.ReplaceDeveloperRequestDTO;
+import com.devconnect.DevConnect.mapper.DeveloperMapper;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
@@ -25,29 +26,32 @@ import java.util.Optional;
 public class DeveloperServiceImpl implements DeveloperService {
     private final DeveloperRepository developerRepository;
     private final SkillRepository skillRepository;
+    private final DeveloperMapper developerMapper;
 
-    public DeveloperServiceImpl(DeveloperRepository developerRepository, SkillRepository skillRepository) {
+    public DeveloperServiceImpl(DeveloperRepository developerRepository, SkillRepository skillRepository,
+                                DeveloperMapper developerMapper) {
         this.developerRepository = developerRepository;
         this.skillRepository = skillRepository;
+        this.developerMapper = developerMapper;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<DeveloperResponseDTO> getAllDevelopers() {
-        return developerRepository.findAll().stream().map(DeveloperResponseDTO::from).toList();
+        return developerRepository.findAll().stream().map(developerMapper::toResponse).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<DeveloperResponseDTO> getDeveloperById(Long developerId) {
-        return developerRepository.findById(developerId).map(DeveloperResponseDTO::from);
+        return developerRepository.findById(developerId).map(developerMapper::toResponse);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<DeveloperResponseDTO> getDevelopersBySkill(String skill) {
         return developerRepository.findDistinctBySkillName(skill.trim()).stream()
-                .map(DeveloperResponseDTO::from).toList();
+                .map(developerMapper::toResponse).toList();
     }
 
     @Override
@@ -57,7 +61,7 @@ public class DeveloperServiceImpl implements DeveloperService {
         applyProfile(developer, request.getName(), request.getEmail(), request.getPhoneNumber(),
                 request.getBio(), request.getGithubUrl(), request.getLinkedInUrl(),
                 request.getYearsOfExperience(), request.getSkillIds());
-        return DeveloperResponseDTO.from(developerRepository.saveAndFlush(developer));
+        return developerMapper.toResponse(developerRepository.saveAndFlush(developer));
     }
 
     @Override
@@ -70,7 +74,7 @@ public class DeveloperServiceImpl implements DeveloperService {
         applyProfile(developer, request.getName(), request.getEmail(), request.getPhoneNumber(),
                 request.getBio(), request.getGithubUrl(), request.getLinkedInUrl(),
                 request.getYearsOfExperience(), request.getSkillIds());
-        return Optional.of(DeveloperResponseDTO.from(developerRepository.saveAndFlush(developer)));
+        return Optional.of(developerMapper.toResponse(developerRepository.saveAndFlush(developer)));
     }
 
     @Override
@@ -92,7 +96,7 @@ public class DeveloperServiceImpl implements DeveloperService {
         if (request.getYearsOfExperience() != null) developer.setYearsOfExperience(request.getYearsOfExperience());
         if (request.getSkillIds() != null) developer.setSkills(resolveSkills(request.getSkillIds()));
 
-        return Optional.of(DeveloperResponseDTO.from(developerRepository.saveAndFlush(developer)));
+        return Optional.of(developerMapper.toResponse(developerRepository.saveAndFlush(developer)));
     }
 
     private void applyProfile(Developer developer, String name, String email, String phoneNumber, String bio,

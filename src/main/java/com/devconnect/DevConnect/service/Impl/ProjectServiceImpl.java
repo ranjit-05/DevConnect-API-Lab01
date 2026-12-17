@@ -4,6 +4,7 @@ import com.devconnect.DevConnect.dto.project.CreateProjectRequestDTO;
 import com.devconnect.DevConnect.dto.project.PatchProjectRequestDTO;
 import com.devconnect.DevConnect.dto.project.ProjectResponseDTO;
 import com.devconnect.DevConnect.dto.project.ReplaceProjectRequestDTO;
+import com.devconnect.DevConnect.mapper.ProjectMapper;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Project;
 import com.devconnect.DevConnect.model.Skill;
@@ -28,38 +29,44 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectRepository projectRepository;
     private final DeveloperRepository developerRepository;
     private final SkillRepository skillRepository;
+    private final ProjectMapper projectMapper;
 
     public ProjectServiceImpl(ProjectRepository projectRepository, DeveloperRepository developerRepository,
-                              SkillRepository skillRepository) {
+                              SkillRepository skillRepository, ProjectMapper projectMapper) {
         this.projectRepository = projectRepository;
         this.developerRepository = developerRepository;
         this.skillRepository = skillRepository;
+        this.projectMapper = projectMapper;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ProjectResponseDTO> getAllProjects() {
-        return projectRepository.findAll().stream().map(ProjectResponseDTO::from).toList();
+        return projectRepository.findAll().stream().map(projectMapper::toResponse).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<ProjectResponseDTO> getProjectById(Long id) {
-        return projectRepository.findById(id).map(ProjectResponseDTO::from);
+        return projectRepository.findById(id).map(projectMapper::toResponse);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ProjectResponseDTO> getProjectsBySkill(String skill) {
         return projectRepository.findDistinctByTechStackSkillName(skill.trim()).stream()
-                .map(ProjectResponseDTO::from).toList();
+                .map(projectMapper::toResponse).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ProjectResponseDTO> getProjectsByDeveloperId(Long developerId) {
+        if (!developerRepository.existsById(developerId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Developer " + developerId + " was not found");
+        }
         return projectRepository.findDistinctByDeveloperId(developerId).stream()
-                .map(ProjectResponseDTO::from).toList();
+                .map(projectMapper::toResponse).toList();
     }
 
     @Override
@@ -70,7 +77,7 @@ public class ProjectServiceImpl implements ProjectService {
         project.setGithubUrl(blankToNull(request.getGithubUrl()));
         project.setOwner(resolveOwner(request.getOwnerId()));
         project.setTechStack(resolveSkills(request.getTechStackIds()));
-        return ProjectResponseDTO.from(projectRepository.saveAndFlush(project));
+        return projectMapper.toResponse(projectRepository.saveAndFlush(project));
     }
 
     @Override
@@ -84,7 +91,7 @@ public class ProjectServiceImpl implements ProjectService {
         project.setGithubUrl(blankToNull(request.getGithubUrl()));
         project.setOwner(resolveOwner(request.getOwnerId()));
         project.setTechStack(resolveSkills(request.getTechStackIds()));
-        return Optional.of(ProjectResponseDTO.from(projectRepository.saveAndFlush(project)));
+        return Optional.of(projectMapper.toResponse(projectRepository.saveAndFlush(project)));
     }
 
     @Override
@@ -98,7 +105,7 @@ public class ProjectServiceImpl implements ProjectService {
         if (request.getGithubUrl() != null) project.setGithubUrl(blankToNull(request.getGithubUrl()));
         if (request.getOwnerId() != null) project.setOwner(resolveOwner(request.getOwnerId()));
         if (request.getTechStackIds() != null) project.setTechStack(resolveSkills(request.getTechStackIds()));
-        return Optional.of(ProjectResponseDTO.from(projectRepository.saveAndFlush(project)));
+        return Optional.of(projectMapper.toResponse(projectRepository.saveAndFlush(project)));
     }
 
     private Developer resolveOwner(Long ownerId) {

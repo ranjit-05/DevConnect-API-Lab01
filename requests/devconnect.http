@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:8080/api/v1
 @developerId = 1
+@memberDeveloperId = 2
 @projectId = 1
 @javaSkillId = 1
 
@@ -55,6 +56,18 @@ GET {{baseUrl}}/developers/search?skill=Java
 ### Search a skill with no matches (expect 200 and an empty array)
 GET {{baseUrl}}/developers/search?skill=NoSuchSkill
 
+### Create a second developer for project membership lookup
+POST {{baseUrl}}/developers
+Content-Type: application/json
+
+{
+  "name": "Maya Contributor",
+  "email": "maya@example.com",
+  "phoneNumber": "+919876543211",
+  "bio": "Contributor for the membership lookup example",
+  "yearsOfExperience": 2
+}
+
 ### Create project (use an existing developer and skill ID)
 POST {{baseUrl}}/projects
 Content-Type: application/json
@@ -96,11 +109,87 @@ Content-Type: application/json
 ### Search matching project technology
 GET {{baseUrl}}/projects/search?skill=Java
 
+### Search nonmatching project technology (expect 200 and an empty array)
+GET {{baseUrl}}/projects/search?skill=NoSuchSkill
+
 ### List projects owned by or joined by a developer
 GET {{baseUrl}}/projects/developers/{{developerId}}
 
+# This lab has no project-member write endpoint. To test the joined/member branch,
+# after creating the project and second developer, run this SQL in PostgreSQL:
+# INSERT INTO project_members (developer_id, project_id, role, joined_at)
+# VALUES ({{memberDeveloperId}}, {{projectId}}, 'CONTRIBUTOR', CURRENT_TIMESTAMP);
+# Then run:
+### Projects joined by the second developer (expect the sample project)
+GET {{baseUrl}}/projects/developers/{{memberDeveloperId}}
+
 ### Unknown developer (expect 404)
 GET {{baseUrl}}/developers/999999
+
+### Unknown developer PUT (expect 404)
+PUT {{baseUrl}}/developers/999999
+Content-Type: application/json
+
+{
+  "name": "Unknown Developer",
+  "email": "unknown@example.com",
+  "phoneNumber": "+919876543299",
+  "bio": "Does not exist",
+  "yearsOfExperience": 1
+}
+
+### Unknown developer PATCH (expect 404)
+PATCH {{baseUrl}}/developers/999999
+Content-Type: application/json
+
+{
+  "bio": "Does not exist"
+}
+
+### Projects for an unknown developer (expect 404)
+GET {{baseUrl}}/projects/developers/999999
+
+### Unknown project GET (expect 404)
+GET {{baseUrl}}/projects/999999
+
+### Unknown project PUT (expect 404)
+PUT {{baseUrl}}/projects/999999
+Content-Type: application/json
+
+{
+  "projectTitle": "Unknown project",
+  "description": "Does not exist",
+  "ownerId": {{developerId}}
+}
+
+### Unknown project PATCH (expect 404)
+PATCH {{baseUrl}}/projects/999999
+Content-Type: application/json
+
+{
+  "description": "Does not exist"
+}
+
+### Create project with an unknown owner (expect 404)
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{
+  "projectTitle": "Unknown owner case",
+  "description": "Owner ID does not exist",
+  "ownerId": 999999
+}
+
+### Create project with an unknown skill (expect 404)
+POST {{baseUrl}}/projects
+Content-Type: application/json
+
+{
+  "projectTitle": "Unknown skill case",
+  "description": "Skill ID does not exist",
+  "ownerId": {{developerId}},
+  "techStackIds": [999999]
+}
 
 ### Duplicate developer (repeat the create request above; expect 409)
 POST {{baseUrl}}/developers

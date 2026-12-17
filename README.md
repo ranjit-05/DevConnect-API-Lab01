@@ -96,6 +96,7 @@ Then request `/api/v1/projects/developers/<member-developer-id>`.
 ### Checks performed
 
 - Build completed with Java 17 using `.\mvnw.cmd -DskipTests package`. `contextLoads` requires a PostgreSQL connection, so `-DskipTests` is the portable build command when no database is configured.
+- Full Maven test suite passed against disposable PostgreSQL: 1 test, 0 failures, 0 errors. This Windows environment needed `-DargLine=-XX:+DisableAttachMechanism -DforkedProcessExitTimeoutInSeconds=10` for Surefire to avoid a JDK attach-helper pipe error.
 - An HTTP smoke run against a disposable PostgreSQL database passed for both Developer and Project modules. It covered create/list/get/PUT/PATCH; matching and nonmatching skill searches; id/name skill summaries; projects by owner and by a manually seeded non-owner member; PATCH preservation and relationship clearing; duplicate developer `409`; missing IDs and unknown owner/skill IDs `404`; and persistence after restarting the application.
 - The smoke run used a temporary database and credentials under Maven's ignored `target` directory; these were removed after verification. The equivalent request checklist is [`requests/devconnect.http`](requests/devconnect.http).
 
